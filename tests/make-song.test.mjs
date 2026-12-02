@@ -17,6 +17,9 @@ test('minimax-music-3 clamps duration to 300 s', () => {
 test('minimax-music-2.6 enforces its limits', () => {
   assert.throws(() => buildInput('minimax-music-2.6', { ...opts, lyrics: 'x'.repeat(3501) }), /3500/);
   assert.deepEqual(buildInput('minimax-music-2.6', opts), { prompt: opts.style, lyrics: opts.lyrics, audio_format: 'mp3' });
+  assert.throws(() => buildInput('minimax-music-1.5', { ...opts, lyrics: 'x'.repeat(601) }), /10-600/);
+  assert.throws(() => buildInput('minimax-music-1.5', { ...opts, style: 'y'.repeat(301) }), /10-300/);
+  assert.deepEqual(buildInput('minimax-music-1.5', { ...opts, style: 's'.repeat(300), lyrics: '歌'.repeat(600) }), { prompt: 's'.repeat(300), lyrics: '歌'.repeat(600), audio_format: 'mp3' });
 });
 test('unknown models are rejected', () => {
   assert.throws(() => buildInput('suno', opts), /unknown music model/);

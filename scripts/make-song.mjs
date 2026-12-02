@@ -32,7 +32,13 @@ export function buildInput(model, { lyrics, style, bpm, seconds, title, seed }) 
     return { prompt: style, lyrics, audio_format: 'mp3' };
   }
   if (model === 'minimax-music-3') return { prompt: style, lyrics: mm3Lyrics(lyrics), duration: Math.min(300, Math.max(1, Math.round(seconds || 170))), ...(seed != null ? { seed: +seed } : {}) };
-  if (model === 'minimax-music-1.5') return { prompt: style, lyrics, audio_format: 'mp3' };
+  if (model === 'minimax-music-1.5') {
+    // live schema: prompt 10-300 and lyrics 10-600 characters (code points), additionalProperties false
+    const chars = s => [...s].length;
+    if (chars(style) < 10 || chars(style) > 300) throw new Error(`minimax-music-1.5: prompt must be 10-300 characters (got ${chars(style)}); shorten the style or use minimax-music-2.6`);
+    if (chars(lyrics) < 10 || chars(lyrics) > 600) throw new Error(`minimax-music-1.5: lyrics must be 10-600 characters (got ${chars(lyrics)}); shorten them or use minimax-music-2.6`);
+    return { prompt: style, lyrics, audio_format: 'mp3' };
+  }
   if (model === 'lyria-3.5') return { prompt: style, lyrics, ...(title ? { title } : {}), ...(bpm ? { bpm: String(bpm) } : {}), length: Math.min(240, Math.max(1, Math.round(seconds || 160))), ...(seed != null ? { seed: String(seed) } : {}) };
   throw new Error(`unknown music model ${model}; one of ${Object.keys(MODELS).join(', ')}`);
 }
